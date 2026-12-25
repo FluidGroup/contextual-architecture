@@ -51,4 +51,5 @@ native/ios/Tests/SessionTests.swift
 native/ios/Tuist.swift
 native/ios/UI/ChecklistRow.swift
 native/ios/Workspace.swift
+native/ios/ci-macros.json
 scripts/native.py

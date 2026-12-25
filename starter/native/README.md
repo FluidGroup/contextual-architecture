@@ -21,6 +21,8 @@ mise run build:ios
 mise run build:android
 ```
 
+On a new Mac, run `mise run generate:ios` first. Open the workspace in Xcode and review the StateGraph package if Xcode asks to enable `StateGraphMacro` and `StateGraphNormalizationMacro`. Local commands leave your Xcode trust settings alone. The hosted CI runner uses [two explicit approvals](ios/ci-macros.json) for the reviewed StateGraph revision in `.package.resolved`. Review new macro code before updating these fingerprints.
+
 To work in an IDE, open `native/ios/ContextStarter.xcworkspace` after generation or open `native/android` in Android Studio. The build commands compile the main app and its catalog. They don't install or launch either binary.
 
 Start a simulator and an emulator. When several devices are online, use the same explicit selectors for launching and testing. Pick an iPhone UDID from `xcrun simctl list devices available` and a serial from `adb devices`.

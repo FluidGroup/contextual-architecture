@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -53,6 +54,18 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.create(self.root, "Another")
         self.assertIn("FieldNotes", (self.root / "native/ios/Project.swift").read_text())
+
+    def test_ci_macro_approvals_are_tied_to_the_locked_package(self):
+        ios = self.create(self.root) / "native/ios"
+        pins = json.loads((ios / ".package.resolved").read_text())["pins"]
+        package = next(pin for pin in pins if pin["identity"] == "swift-state-graph")
+        self.assertEqual(package["location"], "https://github.com/VergeGroup/swift-state-graph.git")
+        expected = [
+            {"packageIdentity": package["identity"], "targetName": name,
+             "fingerprint": package["state"]["revision"]}
+            for name in ("StateGraphMacro", "StateGraphNormalizationMacro")
+        ]
+        self.assertEqual(json.loads((ios / "ci-macros.json").read_text()), expected)
 
     def test_bad_inputs_leave_no_output(self):
         for name, app_id in [

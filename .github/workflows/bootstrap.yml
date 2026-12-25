@@ -36,6 +36,14 @@ jobs:
         with:
           working_directory: generated
           install_args: ${{ matrix.tools }}
+      - name: Enable the two pinned StateGraph macros on the hosted runner
+        if: matrix.platform == 'ios' && runner.environment == 'github-hosted'
+        working-directory: generated
+        run: |
+          security="$HOME/Library/org.swift.swiftpm/security"
+          mkdir -p "$security"
+          test ! -e "$security/macros.json"
+          install -m 600 native/ios/ci-macros.json "$security/macros.json"
       - name: Verify iOS
         if: matrix.platform == 'ios'
         working-directory: generated
