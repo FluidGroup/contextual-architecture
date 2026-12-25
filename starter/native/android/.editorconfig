@@ -1,0 +1,10 @@
+root = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 2
+ij_kotlin_continuation_indent_size = 2
+ktlint_standard = disabled
+ktlint_standard_indent = enabled
+ktlint_standard_statement-wrapping = enabled
+ktlint_standard_spacing-around-curly = enabled

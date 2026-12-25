@@ -1,0 +1,4 @@
+interface:
+  display_name: "Native App Bootstrap"
+  short_description: "Generate matching SwiftUI and Compose app foundations"
+  default_prompt: "Use $native-app-bootstrap to create and verify an iOS and Android starter with a shared session design, independent UI scopes, native component catalogs and cross-platform E2E."

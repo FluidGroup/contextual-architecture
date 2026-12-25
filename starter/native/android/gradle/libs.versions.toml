@@ -1,0 +1,19 @@
+[versions]
+sdk = "36"
+minimum = "31"
+lifecycle = "2.9.4"
+
+[libraries]
+activity = "androidx.activity:activity-compose:1.11.0"
+compose = "androidx.compose:compose-bom:2025.09.01"
+material = { module = "androidx.compose.material3:material3" }
+icons = { module = "androidx.compose.material:material-icons-core" }
+preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+tooling = { module = "androidx.compose.ui:ui-tooling" }
+lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+navigation = "androidx.navigation3:navigation3-ui:1.0.1"
+coroutines = "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+coroutinesTest = "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0"
+junit = "junit:junit:4.13.2"
+robolectric = "org.robolectric:robolectric:4.16.1"

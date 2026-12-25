@@ -1,12 +1,12 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "swiftui-contextual-architecture",
-  "version": "0.1.0",
-  "description": "Build Swift foundations with environment-bound Sessions created before login, explicit UI context ownership, isolated persistence, and whole-Session disposal/replacement.",
+  "version": "0.2.0",
+  "description": "Bootstrap native SwiftUI and Compose apps with session-scoped services, normalized state, UIContext ownership and one-shot routing. Explore advanced Swift session lifecycles.",
   "author": {
     "name": "Hiroshi Kimura"
   },
-  "repository": "https://github.com/muukii/swiftui-contextual-architecture",
+  "repository": "https://github.com/FluidGroup/contextual-architecture",
   "keywords": [
     "swift",
     "swiftui",
@@ -14,6 +14,10 @@
     "macos",
     "authentication",
     "session-lifecycle",
-    "storage"
+    "storage",
+    "android",
+    "kotlin",
+    "compose",
+    "bootstrap"
   ]
 }
