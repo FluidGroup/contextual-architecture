@@ -91,3 +91,5 @@ iOSInjectionProject/
 
 # Local implementation notes and packaging artifacts
 .tmp/
+
+__pycache__/

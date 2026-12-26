@@ -1,0 +1,12 @@
+[
+  {
+    "packageIdentity": "swift-state-graph",
+    "targetName": "StateGraphMacro",
+    "fingerprint": "cd7dbe9fac6707c953b6401f43ae22baa3e3413e"
+  },
+  {
+    "packageIdentity": "swift-state-graph",
+    "targetName": "StateGraphNormalizationMacro",
+    "fingerprint": "cd7dbe9fac6707c953b6401f43ae22baa3e3413e"
+  }
+]

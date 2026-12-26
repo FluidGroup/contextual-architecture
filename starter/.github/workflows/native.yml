@@ -1,0 +1,54 @@
+name: Native
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ios
+            runner: macos-26
+            tools: tuist swiftformat
+          - platform: android
+            runner: ubuntu-24.04
+            tools: java ktlint node
+    name: Verify ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v4
+        with:
+          working_directory: .
+          install_args: ${{ matrix.tools }}
+      - name: Enable the two pinned StateGraph macros on the hosted runner
+        if: matrix.platform == 'ios' && runner.environment == 'github-hosted'
+        working-directory: .
+        run: |
+          security="$HOME/Library/org.swift.swiftpm/security"
+          mkdir -p "$security"
+          test ! -e "$security/macros.json"
+          install -m 600 native/ios/ci-macros.json "$security/macros.json"
+      - name: Verify iOS
+        if: matrix.platform == 'ios'
+        working-directory: .
+        run: |
+          mise run format:check:ios
+          mise run build:ios
+          mise run test:ios
+      - name: Verify Android and discover both E2E targets
+        if: matrix.platform == 'android'
+        working-directory: .
+        run: |
+          mise run format:check:android
+          mise run build:android
+          mise run test:android
+          mise run e2e:check

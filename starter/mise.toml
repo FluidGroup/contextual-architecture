@@ -1,0 +1,65 @@
+[tools]
+tuist = { version = "4.219.0", os = ["macos"] }
+java = "temurin-17"
+node = "26.13.1"
+swiftformat = { version = "0.64.8", os = ["macos"] }
+ktlint = "2.0.0"
+
+[tasks."generate:ios"]
+dir = "native/ios"
+run = "tuist generate --no-open"
+
+[tasks."build:ios"]
+run = "python3 scripts/native.py build ios"
+
+[tasks."build:android"]
+run = "python3 scripts/native.py build android"
+
+[tasks."app:ios"]
+run = "python3 scripts/native.py app ios"
+
+[tasks."app:android"]
+run = "python3 scripts/native.py app android"
+
+[tasks."catalog:ios"]
+run = "python3 scripts/native.py catalog ios"
+
+[tasks."catalog:android"]
+run = "python3 scripts/native.py catalog android"
+
+[tasks."test:ios"]
+run = "python3 scripts/native.py test ios"
+
+[tasks."test:android"]
+run = "python3 scripts/native.py test android"
+
+[tasks."e2e:check"]
+run = ["npm --prefix e2e ci --ignore-scripts --no-audit --no-fund", "npm --prefix e2e run check"]
+
+[tasks.e2e]
+run = "npm --prefix e2e test --"
+
+[tasks."e2e:ios"]
+run = "npm --prefix e2e test -- --target ios"
+
+[tasks."e2e:android"]
+run = "npm --prefix e2e test -- --target android"
+
+[tasks."format:ios"]
+dir = "native/ios"
+run = "swiftformat App Catalog UI Service Tests Project.swift Workspace.swift Tuist.swift"
+
+[tasks."format:android"]
+dir = "native/android"
+run = "ktlint -F '**/*.kt' '**/*.kts' '!**/build/**' '!**/.gradle/**'"
+
+[tasks."format:check:ios"]
+dir = "native/ios"
+run = "swiftformat App Catalog UI Service Tests Project.swift Workspace.swift Tuist.swift --lint"
+
+[tasks."format:check:android"]
+dir = "native/android"
+run = "ktlint '**/*.kt' '**/*.kts' '!**/build/**' '!**/.gradle/**'"
+
+[tasks."format:check"]
+depends = ["format:check:ios", "format:check:android"]
