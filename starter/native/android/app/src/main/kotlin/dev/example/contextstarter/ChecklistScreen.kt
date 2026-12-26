@@ -28,29 +28,28 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import dev.example.contextstarter.service.ItemId
 import dev.example.contextstarter.service.ItemModel
-import dev.example.contextstarter.service.operations.setCompleted
+import dev.example.contextstarter.service.ItemModel.SaveState
 import dev.example.contextstarter.ui.ChecklistRow
 
 private sealed interface Route {
   data object List : Route
-  data class Detail(val id: ItemId) : Route
+  data class Detail(val child: ItemUIContext) : Route
 }
 
 @Composable
-internal fun ChecklistScreen(context: SessionUIContext, reset: () -> Unit) {
-  val path by context.path.collectAsStateWithLifecycle()
+internal fun ChecklistScreen(context: SessionUIContext, connection: DemoConnection, reset: () -> Unit) {
+  val detail = context.detail.collectAsStateWithLifecycle().value
   val session = context.session
-  val back = { context.commitPop(path) }
+  val back = context.backAction(detail)
   NavDisplay(
-    backStack = listOf(Route.List) + path.map { Route.Detail(it) },
+    backStack = listOfNotNull(Route.List, detail?.let { Route.Detail(it) }),
     onBack = back,
     entryProvider = { route ->
       NavEntry(route) {
         when (route) {
           Route.List -> Checklist(session.state.order.mapNotNull { session.state[it] }, context::show, reset)
           is Route.Detail -> {
-            val item = checkNotNull(session.state[route.id]) { "Missing selected item: ${route.id}" }
-            ItemDetail(item, back) { session.setCompleted(it, route.id) }
+            ItemDetail(route.child, connection, context.backAction(route.child))
           }
         }
       }
@@ -91,7 +90,10 @@ private fun Checklist(models: List<ItemModel>, show: (ItemId) -> Unit, reset: ()
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ItemDetail(item: ItemModel, back: () -> Unit, update: (Boolean) -> Unit) {
+private fun ItemDetail(detail: ItemUIContext, connection: DemoConnection, back: () -> Unit) {
+  val item = detail.item
+  val status by item.saveState.collectAsStateWithLifecycle()
+  val enabled = status != SaveState.Saving
   val completed by item.isCompleted.collectAsStateWithLifecycle()
   Scaffold(
     topBar = {
@@ -103,11 +105,33 @@ private fun ItemDetail(item: ItemModel, back: () -> Unit, update: (Boolean) -> U
       )
     },
   ) { padding ->
-    ListItem(
-      headlineContent = { Text("Completed") },
-      trailingContent = { Switch(checked = completed, onCheckedChange = null) },
-      modifier = Modifier.padding(padding).testTag("item.completed")
-        .toggleable(value = completed, role = Role.Switch, onValueChange = update),
-    )
+    LazyColumn(Modifier.padding(padding)) {
+      item {
+        ListItem(
+          headlineContent = { Text("Completed") },
+          trailingContent = { Switch(checked = completed, enabled = enabled, onCheckedChange = null) },
+          modifier = Modifier.testTag("item.completed")
+            .toggleable(value = completed, enabled = enabled, role = Role.Switch, onValueChange = detail::update),
+        )
+      }
+      item {
+        when (status) {
+          SaveState.Saving -> Text("Saving", Modifier.padding(16.dp))
+          is SaveState.Failed -> TextButton(onClick = detail::retry, modifier = Modifier.testTag("item.retry")) {
+            Text("Couldn’t save. Retry")
+          }
+          SaveState.Idle -> Unit
+        }
+      }
+      item {
+        ListItem(
+          headlineContent = { Text("Simulate offline") },
+          supportingContent = { Text("Demo connection") },
+          trailingContent = { Switch(checked = connection.offline, onCheckedChange = null) },
+          modifier = Modifier.testTag("item.offline")
+            .toggleable(value = connection.offline, role = Role.Switch) { connection.offline = it },
+        )
+      }
+    }
   }
 }

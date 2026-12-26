@@ -1,37 +1,65 @@
 import ContextStarterService
 import Observation
 
-enum UIIntent {
-  case openItem(ItemID)
-}
-
 @MainActor @Observable
 final class SessionUIContext {
   let session: SessionContext
-  private(set) var path: [ItemID] = []
+  private(set) var detail: ItemUIContext?
+  private var closed = false
 
   init(session: SessionContext) {
     self.session = session
   }
 
   func show(_ id: ItemID) {
-    guard session.isActive, session.state[id] != nil else {
+    guard !closed, session.isActive, let item = session.state[id], detail?.item !== item else {
       return
     }
-    path = [id]
+    detail?.close()
+    detail = ItemUIContext(session: session, item: item)
   }
 
-  func send(_ intent: UIIntent) {
-    switch intent {
-    case .openItem(let id):
-      show(id)
-    }
-  }
-
-  func commitPop(from previous: [ItemID]) {
-    guard session.isActive, path == previous, !path.isEmpty else {
+  func commitPop(from previous: ItemUIContext) {
+    guard session.isActive, detail === previous else {
       return
     }
-    path.removeLast()
+    previous.close()
+    detail = nil
+  }
+
+  func close() {
+    closed = true
+    detail?.close()
+    detail = nil
+  }
+}
+
+@MainActor
+final class ItemUIContext {
+  let item: ItemModel
+  private let session: SessionContext
+  private var closed = false
+
+  fileprivate init(session: SessionContext, item: ItemModel) {
+    self.session = session
+    self.item = item
+  }
+
+  fileprivate func close() {
+    closed = true
+  }
+
+  func update(_ completed: Bool) {
+    guard !closed else {
+      return
+    }
+    session.setCompleted(completed, for: item.typedID)
+  }
+
+  func retry() {
+    guard case .failed(let requested) = item.saveState else {
+      return
+    }
+    update(requested)
   }
 }

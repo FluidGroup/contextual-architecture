@@ -31,7 +31,7 @@ mise run app:ios
 mise run app:android
 ```
 
-Open **Read a chapter**, turn on **Completed**, and go back. Both the row and the total reflect the same change. Tap **Reset** to start a new local session. No account or API is required.
+Open **Read a chapter**, turn on **Completed**, and go back. Both the row and the total reflect the same change. Tap **Reset** to start a new local session. To explore failed writes, enable **Simulate offline** in the detail, change **Completed**, then disable the simulation and retry. No account or API is required.
 
 | Task | iOS | Android |
 |---|---|---|

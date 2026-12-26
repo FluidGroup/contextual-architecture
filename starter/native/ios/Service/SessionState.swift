@@ -5,6 +5,11 @@ public typealias ItemID = ItemModel.TypedID
 
 @MainActor
 public final class ItemModel: TypedIdentifiable {
+  public enum SaveState: Equatable, Sendable {
+    case idle, saving, failed(Bool)
+  }
+
+  @GraphStored public internal(set) var saveState: SaveState = .idle
   public typealias TypedIdentifierRawValue = String
   public nonisolated let typedID: ItemID
   public let title: String

@@ -50,6 +50,10 @@ mise run e2e
 
 The iOS unit tests run in a simulator. Android uses Robolectric. The last two commands install locked npm dependencies and check test discovery, then run [one shared E2E scenario](../e2e/tests/checklist.e2e.ts) on the installed apps using [e2e](https://e2e.com). Run `mise run app:ios` and `mise run app:android` before the first device test. For a single target use `e2e:ios` or `e2e:android`. CI builds the two catalogs and apps, runs unit tests and checks E2E discovery. On-device E2E is separate.
 
+### Try a failed edit
+
+Open **Read a chapter**, enable **Simulate offline**, then tap **Completed**. Return to the list and check that the count is still zero. Reopen the row, turn off **Simulate offline**, tap **Retry** and go back. The total is now one. Reset starts a fresh session. The demo connection belongs to the process and makes no network requests.
+
 ## Where a feature lives
 
 | Responsibility | Swift | Kotlin |
@@ -62,11 +66,11 @@ The iOS unit tests run in a simulator. Android uses Robolectric. The last two co
 
 The app depends on UI and Service. Catalog depends on UI alone. Put the meaning of a user action and its lifetime in the same layer on both platforms. Use native controls, system navigation and standard scrolling on each platform.
 
-1. The process owns the `SessionCoordinator`. The container runtime opens a local environment before any login. It can recover the container directory after relaunch. Multiple entries, unreadable metadata or an unknown environment block startup. Retry never picks an arbitrary account.
-2. A `SessionContext` has a fresh generation and owns `SessionState`. The checklist is in memory. Relaunch starts with both rows open. Account credentials, API access, storage of edits and production signing are left to the application.
-3. The list stores ordered IDs. List and detail read the same strongly held `ItemModel`. Swift uses StateGraph 1.0.x and StateGraphNormalization. Kotlin uses a per-session map and StateFlow. The `setCompleted` operation rejects unknown items and expired sessions.
-4. Each window owns a `SessionUIContext`. A local tap calls `show`. A future link adapter can deliver `UIIntent.openItem` once. It must validate external input first. A back gesture commits only against the path it began with. The sample registers no URL scheme.
-5. Reset closes admission on the old session, retires the container and opens a new one. The new generation creates a fresh navigation tree. SDK callbacks added later must check the original generation again after awaiting work.
+1. The process owns the `SessionCoordinator`. The runtime opens a local environment before login. Multiple entries, unreadable metadata or an unsupported environment block startup with a reason. Storage, cleanup and retirement failures expose retry only for the current attempt.
+2. Each `SessionContext` has a fresh generation and owns `SessionState`. The checklist lives in memory. Relaunch reopens the environment with both rows incomplete. Credentials, real API access, persistence of edits and production signing are application decisions.
+3. List and detail read the same strongly held `ItemModel` by ID. Swift uses StateGraph 1.0.x and StateGraphNormalization. Kotlin uses a per-session map and StateFlow. The main actor or Android main thread serializes mutations. The `setCompleted` return value signals admission. A busy item rejects overlapping saves. Other IDs can proceed. A failed save keeps the committed value and the requested value for retry.
+4. Each window owns an `AppUIContext` and binds one `SessionUIContext` per active generation. A local tap calls `show`. A validated external `UIIntent` must target that generation. The app registers no URL scheme. The parent owns one `ItemUIContext` per presentation. A back callback captures that child and can dismiss only that instance, even after the same ID reopens.
+5. The container owns admitted saves across dismissal. Reset invalidates the session, drains work and commits retirement before opening a new generation. Late success and failure cannot change the models. The runtime removes the retired directory on the next launch. A failed retirement must finish before replacement.
 
 Use IDs for ordinary destinations. Introduce a child UI context when a flow needs independent lifetime, external controls or coordinated state across more than one view. The presenting parent retains the child until dismissal commits or the parent generation ends. Keep drafts, focus and scroll position local to a view.
 
