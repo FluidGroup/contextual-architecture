@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contextual Projections"
+  short_description: "Review Swift context trees, screens and intent routing"
+  default_prompt: "Use $contextual-projections to map this app and compare a relevant change in the native Projections viewer."

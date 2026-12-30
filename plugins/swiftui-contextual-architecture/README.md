@@ -10,7 +10,7 @@ The container can be explicitly disposed from any phase, including before or dur
 
 Multiple retained Sessions can include unauthenticated ones. Selection, authentication, and disposal are separate operations. Restoration, data retention, physical cleanup, and any SDK-wide coordination remain explicit policies. See the skill's [lifecycle contract](skills/swift-app-session-foundation/references/lifecycle.md) and [storage boundaries](skills/swift-app-session-foundation/references/storage.md).
 
-## Included skill
+## Included skills
 
 [`swift-app-session-foundation`](skills/swift-app-session-foundation/SKILL.md) guides construction and refactoring of:
 
@@ -22,6 +22,8 @@ Multiple retained Sessions can include unauthenticated ones. Selection, authenti
 
 The skill and its references are written in English. They describe lessons from Pairs, PairsNext, and MoriDesktop and distinguish observed behavior from recommended contracts. Access to those repositories is optional; no original application source is bundled.
 
+[`contextual-projections`](skills/contextual-projections/SKILL.md) guides agents through mapping a Swift app and comparing revisions with GitHub Next Projections. The app supplies its own extractors. Exporting a standalone HTML file additionally uses Python, Git and a local mu-ui clone. These tools are optional for the foundation skill.
+
 ## Package root and loading
 
 This directory is the plugin root:
@@ -31,15 +33,16 @@ swiftui-contextual-architecture/
 ├── plugin.json
 ├── README.md
 └── skills/
+    ├── contextual-projections/
     └── swift-app-session-foundation/
         ├── SKILL.md
         ├── agents/openai.yaml
         └── references/
 ```
 
-Select this directory when loading the plugin in an Agent Plugins-compatible client. The client discovers the skill under `skills/`; how it exposes or invokes the skill is client-specific. In a client that supports named skill invocation, request `swift-app-session-foundation` for the relevant task. The optional `agents/openai.yaml` supplies Codex skill metadata.
+Select this directory when loading the plugin in an Agent Plugins-compatible client. The client discovers both skills under `skills/`; how it exposes or invokes the skill is client-specific. In a client that supports named skill invocation, request `swift-app-session-foundation` for the relevant task. The optional `agents/openai.yaml` supplies Codex skill metadata.
 
-The portable manifest uses the [canonical plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json). This is a skills-only package: it has no MCP servers, executable hooks, or runtime dependencies. No native marketplace registration is required by the portable format or bundled here.
+The portable manifest uses the [canonical plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json). This is a skills-only package: it has no MCP servers or executable hooks. No native marketplace registration is required by the portable format or bundled here.
 
 ## Distribution
 
@@ -48,7 +51,7 @@ Distribute this entire directory with `plugin.json` at its root. All skill files
 Before a release:
 
 1. Update the version in `plugin.json`.
-2. Validate that manifest against its canonical schema and validate the skill with an Agent Skills validator, such as `skills-ref validate skills/swift-app-session-foundation` from the plugin root.
+2. Validate that manifest against its canonical schema and validate both skills with an Agent Skills validator, such as `skills-ref validate skills/swift-app-session-foundation` from the plugin root.
 3. Check that package paths and skill references resolve inside this directory.
 4. Archive this directory and inspect the archive before uploading it to the chosen distribution service.
 
@@ -56,7 +59,7 @@ For example, from the repository root:
 
 ```sh
 mkdir -p .tmp/dist
-COPYFILE_DISABLE=1 tar -czf .tmp/dist/swiftui-contextual-architecture-0.1.0.tar.gz \
+COPYFILE_DISABLE=1 tar -czf .tmp/dist/swiftui-contextual-architecture-0.2.0.tar.gz \
   -C plugins swiftui-contextual-architecture
 ```
 

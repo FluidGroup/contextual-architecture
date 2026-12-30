@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contextual Architecture · Projections</title>
+<!-- mu-ui -->
+<style>
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; font: 14px system-ui; color: var(--color-text); background: Canvas }
+  header, footer, nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+  header { padding: 12px 20px; justify-content: space-between; border-bottom: 1px solid #8883 }
+  nav { flex: 1; justify-content: center }
+  strong { font: var(--control); font-weight: 660 }
+  iframe { width: 100%; flex: 1; min-height: 0; border: 0 }
+  footer { font: var(--label); padding: 10px 20px; border-top: 1px solid #8883; justify-content: space-between; color: var(--color-text-secondary); overflow-wrap: anywhere }
+  @media(max-width: 960px) {
+    nav { order: 3; flex-basis: 100% }
+    header, footer { padding: 10px 12px; gap: 8px }
+    .fchips { justify-content: center }
+  }
+</style>
+<header><strong>Contextual Architecture</strong><nav></nav></header>
+<iframe title="GitHub Next Projections" allowfullscreen></iframe>
+<footer><span aria-live="polite"></span><small></small></footer>
+<script>
+  const { pages, base, head } = /* review data */;
+  const viewer = document.querySelector('iframe');
+  const message = document.querySelector('footer span');
+  const hints = {
+    ownership: 'Which scope holds each context?',
+    'context-view': 'Which context does each screen receive?',
+    intent: 'Where can an intent be deferred, handled or discarded?',
+    lifetime: 'Static transitions and shutdown order, without runtime timing.'
+  };
+
+  let generation = 0;
+  async function show() {
+    const revision = ++generation;
+    const key = topics.value;
+    const choice = mode?.value ?? 'show';
+    document.querySelector('footer small').textContent =
+      choice === 'compare' ? base + ' → ' + head : head;
+    message.textContent = 'Loading…';
+    try {
+      const encoded = pages[key + '-' + choice];
+      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const html = await new Response(stream).text();
+      if (revision !== generation) return;
+      viewer.srcdoc = html;
+      message.textContent = hints[key];
+    } catch {
+      if (revision !== generation) return;
+      viewer.removeAttribute('srcdoc');
+      message.textContent = 'Cannot open this view. Use a browser with gzip DecompressionStream support.';
+    }
+  }
+
+  const topics = FilterChips.create({
+    label: 'Projection', size: 'compact', value: 'context-view', onChange: show,
+    options: [['A  Ownership', 'ownership'], ['B  Context × View', 'context-view'],
+              ['D  Intent', 'intent'], ['E  Lifetime', 'lifetime']]
+  });
+  const mode = base && SegmentedControl.create({
+    label: 'Mode', size: 'regular', value: 'show', onChange: show,
+    options: [['Overview', 'show'], ['F  Diff', 'compare']]
+  });
+  document.querySelector('nav').append(topics.element);
+  if (mode) document.querySelector('header').append(mode.element);
+  DesignPlayground.continuousCorners(document.body);
+  show();
+</script>
+</html>

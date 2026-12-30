@@ -1,0 +1,21 @@
+{
+  "id": "lifetime",
+  "title": "E · Session lifetime",
+  "extractor": {
+    "sources": [
+      ".github/projections/demo.py"
+    ],
+    "access": "files",
+    "command": [
+      "python3",
+      ".github/projections/demo.py",
+      "lifetime"
+    ]
+  },
+  "renderer": "graph-horizontal",
+  "presentation": {
+    "rendererOptions": {
+      "colorBy": "kind"
+    }
+  }
+}

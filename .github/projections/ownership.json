@@ -1,0 +1,21 @@
+{
+  "id": "ownership",
+  "title": "A · Context ownership",
+  "extractor": {
+    "sources": [
+      ".github/projections/demo.py"
+    ],
+    "access": "files",
+    "command": [
+      "python3",
+      ".github/projections/demo.py",
+      "ownership"
+    ]
+  },
+  "renderer": "graph-horizontal",
+  "presentation": {
+    "rendererOptions": {
+      "colorBy": "kind"
+    }
+  }
+}
