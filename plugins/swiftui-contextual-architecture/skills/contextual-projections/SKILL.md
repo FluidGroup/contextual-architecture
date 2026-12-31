@@ -60,3 +60,20 @@ Use a new output path. The [frame](assets/frame.html) loads each native export
 locally, with mu-ui for switching views. Open the result in a browser with
 DecompressionStream, check all four views and, when present, their diffs.
 Treat the output as sensitive as the underlying project. Share only as authorized.
+
+## Pull request artifact
+
+With Projections v0.12.0, generate one GitHub preview from the same four IDs.
+Omit --base for overview only. Choose a new output path.
+
+```sh
+python3 "$SKILL_DIR/scripts/export.py" --mu-ui /path/to/mu-ui --trust --pr-artifact --base BASE --head HEAD review.html
+```
+
+This uses the CLI's JavaScript PR viewer, shares repeated assets across pages
+and fails before writing if the final HTML exceeds 16 MiB. The default offline
+mode also shares assets and keeps the regular viewer. Neither mode publishes.
+For an authorized integration, use the [pull request artifacts API](https://docs.github.com/en/rest/pulls/artifacts)
+with type `embedded_html`, the HTML as `body` and the PR head as `commit_oid`.
+Keep write permissions separate from extraction. Validate the workflow run
+and PR head, and never execute downloaded artifacts in a privileged job.

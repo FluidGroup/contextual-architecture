@@ -42,3 +42,5 @@ The older demo had no `SessionUIContext.swift`, so this particular comparison
 starts from an empty slice. It does not measure the removal of earlier designs.
 The sample matches specific declarations, switch branches and method calls.
 It omits unrelated screens, dynamic dispatch and runtime allocation timing.
+
+For a single HTML preview in GitHub’s PR Artifacts tab, follow the [PR artifact instructions](plugins/swiftui-contextual-architecture/skills/contextual-projections/SKILL.md#pull-request-artifact).

@@ -3,6 +3,7 @@ import argparse
 import base64
 import gzip
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -31,6 +32,29 @@ def frame_assets(repo):
     return '\n'.join(tags)
 
 
+PR_LIMIT = 16 * 1024 * 1024
+
+
+def pack(pages):
+    """Share long inline assets without parsing or altering the native viewer."""
+    indices = {}
+    chunks = []
+
+    def index(part):
+        if part not in indices:
+            indices[part] = len(chunks)
+            data = gzip.compress(part, compresslevel=3, mtime=0)
+            chunks.append(base64.b64encode(data).decode('ascii'))
+        return indices[part]
+
+    # Projections embeds its engine, styles and scripts as base64 strings.
+    # Split only at ASCII boundaries so each piece is independently UTF-8.
+    asset = re.compile(rb'([A-Za-z0-9+/=_-]{8192,})')
+    layout = {key: [index(part) for part in asset.split(page) if part]
+              for key, page in pages.items()}
+    return dict(pages=layout, chunks=chunks)
+
+
 def export(args, folder):
     pages = {}
     for view in VIEWS:
@@ -40,13 +64,13 @@ def export(args, folder):
         for mode, revisions in commands.items():
             path = folder / f'{view}-{mode}.html'
             command = ['projections', mode, *revisions, '-p', view,
-                       '--definition-revision', 'working-tree', '--html', str(path)]
+                       '--definition-revision', 'working-tree',
+                       '--pr-artifact' if args.pr_artifact else '--html', str(path)]
             if args.trust:
                 command.append('--trust')
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
-            data = gzip.compress(path.read_bytes(), compresslevel=3, mtime=0)
-            pages[f'{view}-{mode}'] = base64.b64encode(data).decode()
-    return pages
+            pages[f'{view}-{mode}'] = path.read_bytes()
+    return pack(pages)
 
 
 def main():
@@ -55,6 +79,8 @@ def main():
     parser.add_argument('--base', help='Include comparisons against this commit')
     parser.add_argument('--head', default='working-tree')
     parser.add_argument('--trust', action='store_true', help='Run reviewed project extractors')
+    parser.add_argument('--pr-artifact', action='store_true',
+                        help='Use GitHub PR viewers and enforce the 16 MiB limit')
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     if args.output.exists():
@@ -63,10 +89,13 @@ def main():
     html = template.read_text().replace('<!-- mu-ui -->', frame_assets(args.mu_ui))
     with tempfile.TemporaryDirectory() as folder:
         pages = export(args, Path(folder))
-    config = dict(base=args.base, head=args.head, pages=pages)
+    config = dict(base=args.base, head=args.head, **pages)
     payload = json.dumps(config).replace('<', r'\u003c')
-    with args.output.open('x', encoding='utf-8') as output:
-        output.write(html.replace('/* review data */', payload))
+    result = html.replace('/* review data */', payload).encode('utf-8')
+    if args.pr_artifact and len(result) > PR_LIMIT:
+        parser.error(f'PR artifact exceeds 16 MiB ({len(result)} bytes). Reduce the scope or omit --base.')
+    with args.output.open('xb') as output:
+        output.write(result)
 
 
 if __name__ == '__main__':

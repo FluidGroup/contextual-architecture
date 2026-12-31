@@ -22,7 +22,7 @@
 <iframe title="GitHub Next Projections" allowfullscreen></iframe>
 <footer><span aria-live="polite"></span><small></small></footer>
 <script>
-  const { pages, base, head } = /* review data */;
+  const { pages, chunks, base, head } = /* review data */;
   const viewer = document.querySelector('iframe');
   const message = document.querySelector('footer span');
   const hints = {
@@ -41,10 +41,12 @@
       choice === 'compare' ? base + ' → ' + head : head;
     message.textContent = 'Loading…';
     try {
-      const encoded = pages[key + '-' + choice];
-      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      const html = await new Response(stream).text();
+      const parts = await Promise.all(pages[key + '-' + choice].map(async index => {
+        const bytes = Uint8Array.from(atob(chunks[index]), c => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer();
+      }));
+      const html = await new Blob(parts).text();
       if (revision !== generation) return;
       viewer.srcdoc = html;
       message.textContent = hints[key];
