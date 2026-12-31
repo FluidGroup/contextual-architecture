@@ -1,0 +1,21 @@
+{
+  "id": "context-view",
+  "title": "B · Context × View",
+  "extractor": {
+    "sources": [
+      ".github/projections/demo.py"
+    ],
+    "access": "files",
+    "command": [
+      "python3",
+      ".github/projections/demo.py",
+      "context-view"
+    ]
+  },
+  "renderer": "graph-horizontal",
+  "presentation": {
+    "rendererOptions": {
+      "colorBy": "kind"
+    }
+  }
+}

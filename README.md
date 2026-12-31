@@ -4,6 +4,10 @@ A SwiftUI demo of **environment-bound Session containers**, **UIContext** trees,
 
 Authentication and storage are deliberately simulated. Production and Staging are separate mock environments; neither connects to a server.
 
+## Review an app with Projections
+
+[Set up Contextual Projections](SETUP.md) to inspect the demo or ask an agent to adapt the same four views to another Swift app. Compare ownership, screen bindings, intent routing and lifetime across revisions in GitHub Next's viewer. The optional offline HTML keeps the native graphs and uses [mu-ui](https://github.com/muukii/mu-ui) to switch between them.
+
 ## Session is a container, not a login period
 
 A Session starts **before login** with a fixed environment and UUID. Its services, in-memory storage, and UIContext already exist. Authentication creates an authenticated child inside that same container.
