@@ -1,8 +1,19 @@
 # SwiftUI Contextual Architecture
 
-A SwiftUI demo of **environment-bound Session containers**, **UIContext** trees, and one-shot **UIIntent** routing. It implements the ownership model in the repository's [Session foundation skill](plugins/swiftui-contextual-architecture/skills/swift-app-session-foundation/SKILL.md).
+In Contextual Architecture, the app owns a **UIContext** tree that can outlive the screens that render it. When a deep link arrives before its destination screen exists, the app routes a one-shot **UIIntent** to the target Session. That Session can hold the request through login and discard it if the Session ends first.
 
-Authentication and storage are deliberately simulated. Production and Staging are separate mock environments; neither connects to a server.
+## Choosing a Session runtime
+
+The [Session contract](plugins/swiftui-contextual-architecture/skills/swift-app-session-foundation/SKILL.md#session-contract) defines ownership and lifetime independently of the UI framework or library. For a new app that needs persistent, isolated Sessions, start with the runtime for your platform.
+
+| Platform | Recommended runtime | How screens share a Session |
+| --- | --- | --- |
+| Swift (SwiftUI or UIKit) | [swift-containerization](https://github.com/FluidGroup/swift-containerization) | Scenes resolve the same instance by container ID through the app's runtime. |
+| Android (Kotlin) | [kotlin-containerization](https://github.com/FluidGroup/kotlin-containerization) | Activities resolve the same instance by UUID through an application-scoped runtime. |
+
+The [Containerization guide](plugins/swiftui-contextual-architecture/skills/swift-app-session-foundation/references/containerization.md) explains how to choose the Session owner, handle shutdown and assess an existing implementation. Keep an implementation that already provides the required lifetime and isolation.
+
+The **SwiftUI demo** implements the contract with its own in-memory [Session](ModelArchitecture/Features/Session/Session.swift) and no external dependencies. It simulates authentication and storage in separate Production and Staging environments without connecting to a server.
 
 ## Review an app with Projections
 
