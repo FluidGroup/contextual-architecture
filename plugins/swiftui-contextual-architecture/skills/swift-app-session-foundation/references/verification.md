@@ -32,6 +32,7 @@ Use fakes that let tests control Task start and completion, a dedicated test sto
 | Selection changes | Background work designated for retention continues, and work designated to stop, such as recording, drains |
 | One Session ends | Other Sessions' stores, operations, and SDK selection are unaffected |
 | App quit / update | Exit is allowed only after required saves and draining have been confirmed for every affected owner |
+| Open the same destination via an App Intent and a deep link in separate runs | With the same target Session and starting state, both produce equal `UIIntent` values and reach the same UI state or defer under the same conditions |
 | UIIntent deferral / duplication / invalidation | Input is handled once in the destination Session, and an ended Session's pending input is not delivered to its replacement or another user |
 
 Check remaining files and stored values, published state, rejected writes, and stopped observer delivery, rather than only method call counts. When order matters, record and verify “last write → close → purge.” Deinitialization is not a substitute for asynchronous completion.
