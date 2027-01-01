@@ -125,6 +125,14 @@ The four tab contexts are retained together; restricted mode hides rather than d
 
 The app owns one registry outside `WindowGroup`. The current target is single-scene; it does not demonstrate independent multiwindow selection. View disappearance does not dispose a Session.
 
+### App Intents and deep links share one routing path
+
+When an App Intent and a deep link request the same destination, convert both inputs to the same `UIIntent` and pass it to the target Session's [`SessionUIContext.send(_:)`](ModelArchitecture/App/SessionUIContext.swift). The context decides when the UI is ready and how to present the destination.
+
+For example, [`DeepLinkParser`](ModelArchitecture/Routing/DeepLinkParser.swift) maps `uicontext-demo://messages/conversation/conversation-1` to `UIIntent.openConversation(id: "conversation-1")`. An App Intent's `perform()` should construct that same value directly from its conversation ID. Neither entry point needs to select the Messages tab or change its navigation path.
+
+The demo implements the deep link. The App Intent example describes how to add a second entry point.
+
 ## Storage and restoration boundaries
 
 | Scope | Actual data in this demo | Lifetime / retention |
