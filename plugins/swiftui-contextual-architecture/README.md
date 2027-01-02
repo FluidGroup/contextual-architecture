@@ -10,6 +10,8 @@ The container can be explicitly disposed from any phase, including before or dur
 
 Multiple retained Sessions can include unauthenticated ones. Selection, authentication, and disposal are separate operations. Restoration, data retention, physical cleanup, and any SDK-wide coordination remain explicit policies. See the skill's [lifecycle contract](skills/swift-app-session-foundation/references/lifecycle.md) and [storage boundaries](skills/swift-app-session-foundation/references/storage.md).
 
+For new Swift apps, the foundation skill recommends [swift-containerization](https://github.com/FluidGroup/swift-containerization). For existing apps, it evaluates the current Session owner first. The [runtime guide](skills/swift-app-session-foundation/references/containerization.md) also maps the same contract to [kotlin-containerization](https://github.com/FluidGroup/kotlin-containerization) on Android. The plugin's implementation skills target Swift.
+
 ## Included skills
 
 [`swift-app-session-foundation`](skills/swift-app-session-foundation/SKILL.md) guides construction and refactoring of:

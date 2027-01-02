@@ -9,6 +9,13 @@ Treat Session as an environment-bound container, not as the period after login. 
 
 This skill builds application foundations. Choose an authentication provider, design a login screen, or configure an authentication server only when the request includes that work. Respect the target application's existing authentication, persistence, and observation libraries. The libraries and type names used by the reference projects are not prerequisites.
 
+## Choose the Session runtime
+
+- **New Swift apps** — Prefer [swift-containerization](https://github.com/FluidGroup/swift-containerization) for Session identity, isolated storage, and retirement when it fits the deployment target and retention policy. Keep authentication, UIContext ownership, and UIIntent routing in the app.
+- **Existing apps** — Map the current registry, Session owner, storage, and shutdown path to the contract below. Retain owners that meet the contract. If a gap warrants migration, explain how to preserve existing identities and data.
+
+Use the [Containerization guide](references/containerization.md) to choose which type implements `ContainerInstance` and check who drains work. It also covers the Android counterpart, [kotlin-containerization](https://github.com/FluidGroup/kotlin-containerization).
+
 ## Session contract
 
 - Bind the environment and Session identity at creation, without requiring an authenticated account. Changing environments requires a different Session.
